@@ -1,0 +1,218 @@
+{
+  "title": "Asymmetric Triol Source",
+  "atoms": [
+    {
+      "id": "r0",
+      "element": "C",
+      "hydrogens": 0,
+      "xy": [
+        150,
+        65
+      ],
+      "source": [
+        150,
+        65
+      ],
+      "label": "",
+      "role": "source-mark"
+    },
+    {
+      "id": "r1",
+      "element": "C",
+      "hydrogens": 0,
+      "xy": [
+        215,
+        65
+      ],
+      "source": [
+        215,
+        65
+      ],
+      "label": "",
+      "role": "source-mark"
+    },
+    {
+      "id": "r2",
+      "element": "C",
+      "hydrogens": 1,
+      "xy": [
+        250,
+        122
+      ],
+      "source": [
+        250,
+        122
+      ],
+      "label": "",
+      "role": "source-mark"
+    },
+    {
+      "id": "r3",
+      "element": "C",
+      "hydrogens": 0,
+      "xy": [
+        215,
+        179
+      ],
+      "source": [
+        215,
+        179
+      ],
+      "label": "",
+      "role": "source-mark"
+    },
+    {
+      "id": "r4",
+      "element": "C",
+      "hydrogens": 1,
+      "xy": [
+        150,
+        179
+      ],
+      "source": [
+        150,
+        179
+      ],
+      "label": "",
+      "role": "source-mark"
+    },
+    {
+      "id": "r5",
+      "element": "C",
+      "hydrogens": 1,
+      "xy": [
+        115,
+        122
+      ],
+      "source": [
+        115,
+        122
+      ],
+      "label": "",
+      "role": "source-mark"
+    },
+    {
+      "id": "o0",
+      "element": "O",
+      "hydrogens": 1,
+      "xy": [
+        115,
+        25
+      ],
+      "source": [
+        115,
+        25
+      ],
+      "label": "HO",
+      "role": "source-mark"
+    },
+    {
+      "id": "o1",
+      "element": "O",
+      "hydrogens": 1,
+      "xy": [
+        250,
+        25
+      ],
+      "source": [
+        250,
+        25
+      ],
+      "label": "OH",
+      "role": "source-mark"
+    },
+    {
+      "id": "c6",
+      "element": "C",
+      "hydrogens": 2,
+      "xy": [
+        255,
+        232
+      ],
+      "source": [
+        255,
+        232
+      ],
+      "label": "",
+      "role": "source-mark"
+    },
+    {
+      "id": "o2",
+      "element": "O",
+      "hydrogens": 1,
+      "xy": [
+        330,
+        232
+      ],
+      "source": [
+        330,
+        232
+      ],
+      "label": "OH",
+      "role": "source-mark"
+    }
+  ],
+  "bonds": [
+    {
+      "id": "b1",
+      "a": "r0",
+      "b": "r1",
+      "order": 2
+    },
+    {
+      "id": "b2",
+      "a": "r1",
+      "b": "r2",
+      "order": 1
+    },
+    {
+      "id": "b3",
+      "a": "r2",
+      "b": "r3",
+      "order": 2
+    },
+    {
+      "id": "b4",
+      "a": "r3",
+      "b": "r4",
+      "order": 1
+    },
+    {
+      "id": "b5",
+      "a": "r4",
+      "b": "r5",
+      "order": 2
+    },
+    {
+      "id": "b6",
+      "a": "r5",
+      "b": "r0",
+      "order": 1
+    },
+    {
+      "id": "b7",
+      "a": "r0",
+      "b": "o0",
+      "order": 1
+    },
+    {
+      "id": "b8",
+      "a": "r1",
+      "b": "o1",
+      "order": 1
+    },
+    {
+      "id": "b9",
+      "a": "r3",
+      "b": "c6",
+      "order": 1
+    },
+    {
+      "id": "b10",
+      "a": "c6",
+      "b": "o2",
+      "order": 1
+    }
+  ],
+  "notes": "Synthetic ordinary paper structure drawing; manual transcription supplied for the normal walkthrough."
+}

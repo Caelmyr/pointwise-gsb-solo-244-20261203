@@ -1,0 +1,129 @@
+{
+  "title": "Lactic Source",
+  "atoms": [
+    {
+      "id": "a0",
+      "element": "C",
+      "hydrogens": 3,
+      "xy": [
+        80,
+        170
+      ],
+      "source": [
+        80,
+        170
+      ],
+      "label": "CH3",
+      "role": "source-mark"
+    },
+    {
+      "id": "a1",
+      "element": "C",
+      "hydrogens": 1,
+      "xy": [
+        190,
+        135
+      ],
+      "source": [
+        190,
+        135
+      ],
+      "label": "",
+      "role": "source-mark"
+    },
+    {
+      "id": "a2",
+      "element": "C",
+      "hydrogens": 0,
+      "xy": [
+        290,
+        170
+      ],
+      "source": [
+        290,
+        170
+      ],
+      "label": "",
+      "role": "source-mark"
+    },
+    {
+      "id": "a3",
+      "element": "O",
+      "hydrogens": 0,
+      "xy": [
+        325,
+        95
+      ],
+      "source": [
+        325,
+        95
+      ],
+      "label": "O",
+      "role": "source-mark"
+    },
+    {
+      "id": "a4",
+      "element": "O",
+      "hydrogens": 1,
+      "xy": [
+        360,
+        210
+      ],
+      "source": [
+        360,
+        210
+      ],
+      "label": "OH",
+      "role": "source-mark"
+    },
+    {
+      "id": "a5",
+      "element": "O",
+      "hydrogens": 1,
+      "xy": [
+        180,
+        60
+      ],
+      "source": [
+        180,
+        60
+      ],
+      "label": "OH",
+      "role": "source-mark"
+    }
+  ],
+  "bonds": [
+    {
+      "id": "b1",
+      "a": "a0",
+      "b": "a1",
+      "order": 1
+    },
+    {
+      "id": "b2",
+      "a": "a1",
+      "b": "a2",
+      "order": 1
+    },
+    {
+      "id": "b3",
+      "a": "a2",
+      "b": "a3",
+      "order": 2
+    },
+    {
+      "id": "b4",
+      "a": "a2",
+      "b": "a4",
+      "order": 1
+    },
+    {
+      "id": "b5",
+      "a": "a1",
+      "b": "a5",
+      "order": 1,
+      "style": "wedge"
+    }
+  ],
+  "notes": "Synthetic ordinary paper structure drawing; manual transcription supplied for the normal walkthrough."
+}

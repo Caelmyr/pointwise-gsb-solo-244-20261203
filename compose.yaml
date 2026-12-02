@@ -1,0 +1,16 @@
+name: bondcanvas-247
+services:
+  workbench:
+    build: .
+    image: bondcanvas:247
+    network_mode: bridge
+    init: true
+    ports:
+      - "127.0.0.1:${BONDCANVAS_HOST_PORT:-20647}:8080"
+    environment:
+      BONDCANVAS_DATA: /data
+      OPENBLAS_NUM_THREADS: '1'
+    volumes:
+      - structure-library:/data
+volumes:
+  structure-library:
