@@ -15,6 +15,7 @@ from .operations import TOOLS,compute,reproduce
 from .geometry import pick
 from .source_inspection import native_point
 from .render import inspection_view,png_bytes,diagram_image,diagram_svg,source_overlay_svg,result_image
+from . import wedgeproof
 from .archive import create_exchange,verify_exchange,public_check
 from .restore import create_restored_survey,receipt
 from .intake import stage_capture_batch,commit_capture_batch,example_manifest
@@ -477,6 +478,245 @@ def create_app(data_root=None):
     def expand_manual_selection(key):
         from .selection import expand_selection
         return jsonify(expand_selection(store.load_graph(store.find_diagram(key)),payload()))
+
+    # ------------------------------------------------------------------
+    # Wedge bond proofing workbench (楔键校样): open pack / plan master /
+    # size checks / stereo readback / return-paper cue reading & registry.
+    # ------------------------------------------------------------------
+    wp_ledger = wedgeproof.WedgeLedger(store.root)
+    app.extensions['wedge_ledger'] = wp_ledger
+    app.extensions['wedge_packs'] = {}
+
+    def wp_pack(raw=None):
+        cache = app.extensions['wedge_packs']
+        upload = request.files.get('pack')
+        if upload is not None and upload.filename:
+            pack = wedgeproof.open_pack_zip(upload.read(), wp_ledger.root)
+            cache[pack.pack_id()] = pack
+            wp_ledger.save_pack(pack)
+            return pack
+        if raw is None:
+            raw = payload()
+        pack_id = raw.get('pack_id')
+        if pack_id and pack_id in cache:
+            return cache[pack_id]
+        elif raw.get('source') == 'practice' or (not raw.get('path') and not pack_id):
+            directory = wedgeproof.default_pack_dir()
+            if directory is None:
+                raise InputError('No practice pack found; upload a same-format pack ZIP or pass path.')
+            pack = wedgeproof.open_pack_directory(directory)
+        elif raw.get('path'):
+            pack = wedgeproof.open_pack_directory(raw['path'])
+        elif pack_id:
+            record = wp_ledger._read_index()
+            entry = next((p for p in record['packs'] if p['id'] == pack_id), None)
+            if entry is None:
+                raise MissingRecord('The wedge proof pack is not opened in this data root.')
+            pack = wedgeproof.open_pack_directory(entry['directory'])
+        else:
+            raise InputError('Choose a practice pack, a pack path or an uploaded ZIP.')
+        cache[pack.pack_id()] = pack
+        wp_ledger.save_pack(pack)
+        return pack
+
+    @app.post('/api/wedge-proof/open-pack')
+    def wp_open_pack():
+        pack = wp_pack()
+        return jsonify(pack=pack.summary(),
+                       centers={c: wedgeproof.center_incident_bonds(pack.plate_graph, c)
+                                for c in pack.identity})
+
+    @app.post('/api/wedge-proof/candidates')
+    def wp_candidates():
+        pack = wp_pack()
+        rows = wedgeproof.enumerate_candidates(pack)
+        chosen = wedgeproof.choose_master(pack, rows)
+        compact = [{k: v for k, v in row.items() if k != 'report'} for row in rows]
+        return jsonify(pack_id=pack.pack_id(), candidates=compact,
+                       recommended_id=chosen['assignment_key'],
+                       tradeoff=chosen.get('tradeoff'),
+                       recommended_report=chosen['report'])
+
+    @app.post('/api/wedge-proof/evaluate')
+    def wp_evaluate():
+        raw = payload()
+        pack = wp_pack(raw)
+        report = wedgeproof.evaluate_assignment(pack, raw.get('assignments', []))
+        return jsonify(report=report)
+
+    @app.get('/api/wedge-proof/sheet')
+    def wp_sheet():
+        pack = wp_pack(request.args)
+        assignments = json.loads(request.args.get('assignment', '[]'))
+        scale = float(request.args.get('scale', '1'))
+        evaluation = wedgeproof.evaluate_assignment(pack, assignments)
+        graph = wedgeproof.apply_assignments(pack.plate_graph, assignments)
+        data = wedgeproof.render_master_sheet(graph, evaluation, scale=scale,
+                                              annotate=request.args.get('annotate', 'true') != 'false')
+        return send_file(BytesIO(data), mimetype='image/png',
+                         download_name=f'wedge-proof-sheet-{scale:g}x.png')
+
+    def wp_ensure_bondcanvas_master(pack, evaluation):
+        """Mirror the chosen master into the ordinary BondCanvas store and save
+        an immutable wedge-proof finding that the standard replay can reopen."""
+        workspaces = store.workspaces()
+        title = f"Wedge proof master · {pack.plate_capture} · plate stereo"
+        ws = next((w for w in workspaces if w['title'] == title), None)
+        if ws is None:
+            ws = store.create_workspace(title, 'Wedge bond proofing workbench')
+        captures = store.list_captures(ws['id'])
+        capture = next((c for c in captures if c.measurement.name == pack.plate_capture), None)
+        media = pack.media[pack.plate_capture]
+        if capture is None:
+            photo_data = media.photo_path.read_bytes()
+            support_data = media.support_path.read_bytes() if media.support_path else None
+            frame = wedgeproof_frame_upload(photo_data, support_data, pack.plate_capture)
+            capture = store.add_capture(ws['id'], frame)
+        graph_payload = dict(evaluation['graph'])
+        graph_payload['title'] = f"Wedge master {pack.plate_capture} · {evaluation['assignment_key'][:48]}"
+        diagrams = store.list_diagrams(ws['id'])
+        diagram = next((d for d in diagrams if d['capture_id'] == capture.id
+                       and d['document'].get('title') == graph_payload['title']), None)
+        if diagram is None:
+            diagram = store.create_diagram(ws['id'], capture.id, graph_payload)
+        params = {'graph': diagram['document'], 'wedge_card': pack.card,
+                  'wedge_assignment': evaluation['assignment']}
+        handles, frozen_params, report, arrays = compute(
+            store, ws['id'], 'wedge-proof', [capture.id], params)
+        result = store.create_result(ws['id'], 'wedge-proof', handles, frozen_params, report, arrays)
+        return ws['id'], capture.id, diagram['id'], result.id
+
+    def wedgeproof_frame_upload(photo_data, support_data, name):
+        from .frame import from_upload
+        photo = BytesIO(photo_data)
+        support = BytesIO(support_data) if support_data else None
+        metadata = {'name': name, 'synthetic': True, 'specimen_kind': 'structure',
+                    'orientation': 'upright', 'light_mode': 'reflected',
+                    'notes': 'Procedural teaching wedge-proof pack original.'}
+        return from_upload(photo, metadata, support, source_name=f'{name}.png',
+                           support_name=f'{name}-support.png' if support_data else None,
+                           synthetic=True)
+
+    @app.post('/api/wedge-proof/save-master')
+    def wp_save_master():
+        raw = payload()
+        pack = wp_pack(raw)
+        evaluation = wedgeproof.evaluate_assignment(pack, raw.get('assignments', []))
+        if not evaluation['decision']['usable'] and not raw.get('force'):
+            return jsonify(error='The assignment fails identity or separation gates; inspect the report '
+                                 'or pass force=true to save the trade-off anyway.',
+                           report=evaluation), 400
+        tradeoff = raw.get('tradeoff')
+        ws_id, capture_id, diagram_id, finding_id = wp_ensure_bondcanvas_master(pack, evaluation)
+        sheets = {
+            'full': wedgeproof.render_master_sheet(
+                wedgeproof.apply_assignments(pack.plate_graph, evaluation['assignment']),
+                evaluation, scale=1.0, annotate=True),
+            'half': wedgeproof.render_master_sheet(
+                wedgeproof.apply_assignments(pack.plate_graph, evaluation['assignment']),
+                evaluation, scale=0.5, annotate=True),
+        }
+        record = wp_ledger.save_master(evaluation, tradeoff=tradeoff, finding_id=finding_id,
+                                       diagram_id=diagram_id, workspace_id=ws_id, sheet_bytes=sheets)
+        return jsonify(master=record, finding_id=finding_id, workspace_id=ws_id,
+                       diagram_id=diagram_id), 201
+
+    @app.post('/api/wedge-proof/returns/analyze')
+    def wp_return_analyze():
+        raw = payload()
+        pack = wp_pack(raw)
+        capture_name = raw.get('capture')
+        if capture_name not in pack.media:
+            raise InputError(f'Unknown return capture {capture_name!r}.')
+        return_read = wedgeproof.read_return_cue(pack, capture_name, overrides=raw.get('overrides'))
+        master_combo = raw.get('master_combo')
+        master_id = raw.get('master_id')
+        if master_combo is None and master_id:
+            master = wp_ledger.get_master(master_id)
+            master_combo = master['stereo_readback_combo']
+        if master_combo is None:
+            index = wp_ledger._read_index()
+            saved = index['masters'][-1]['id'] if index.get('masters') else None
+            if saved:
+                master_combo = wp_ledger.get_master(saved)['stereo_readback_combo']
+            else:
+                chosen = wedgeproof.choose_master(pack)
+                master_combo = chosen['stereo_combo']
+        comparison = wedgeproof.compare_return_to_master(return_read, master_combo, pack.identity)
+        return jsonify(return_read=return_read, comparison=comparison, master_combo=master_combo)
+
+    @app.post('/api/wedge-proof/returns/cue-sheet')
+    def wp_return_cue_sheet():
+        raw = payload()
+        pack = wp_pack(raw)
+        return_read = wedgeproof.read_return_cue(pack, raw.get('capture'), overrides=raw.get('overrides'))
+        data = wedgeproof.render_cue_sheet(pack, return_read)
+        return send_file(BytesIO(data), mimetype='image/png',
+                         download_name=f'{return_read["capture"]}-cue-sheet.png')
+
+    @app.post('/api/wedge-proof/returns/save')
+    def wp_return_save():
+        raw = payload()
+        pack = wp_pack(raw)
+        capture_name = raw.get('capture')
+        return_read = wedgeproof.read_return_cue(pack, capture_name, overrides=raw.get('overrides'))
+        master_combo = raw.get('master_combo')
+        master_id = raw.get('master_id')
+        if master_combo is None and master_id:
+            master_combo = wp_ledger.get_master(master_id)['stereo_readback_combo']
+        if master_combo is None:
+            index = wp_ledger._read_index()
+            saved = index['masters'][-1]['id'] if index.get('masters') else None
+            master_combo = wp_ledger.get_master(saved)['stereo_readback_combo'] if saved \
+                else wedgeproof.choose_master(pack)['stereo_combo']
+        comparison = wedgeproof.compare_return_to_master(return_read, master_combo, pack.identity)
+        cue_png = wedgeproof.render_cue_sheet(pack, return_read)
+        record = wp_ledger.save_return(return_read, comparison, master_id=master_id, cue_sheet=cue_png,
+                                        recompute_inputs={'overrides': raw.get('overrides'),
+                                                          'master_combo': master_combo})
+        return jsonify(return_record=record, comparison=comparison), 201
+
+    @app.post('/api/wedge-proof/returns/<return_id>/recompute')
+    def wp_return_recompute(return_id):
+        raw = payload()
+        record = wp_ledger.get_return(return_id)
+        if record is None:
+            raise MissingRecord('The wedge return record does not exist.')
+        pack = wp_pack({'pack_id': record['pack_id']})
+        return_read = wedgeproof.read_return_cue(pack, record['capture'], overrides=raw.get('overrides'))
+        master_id = raw.get('master_id') or record.get('master_id')
+        master_combo = raw.get('master_combo')
+        if master_combo is None and master_id:
+            master_combo = wp_ledger.get_master(master_id)['stereo_readback_combo']
+        if master_combo is None and record.get('comparison', {}).get('per_center'):
+            master_combo = [record['comparison']['per_center'][c]['master_config'] for c in pack.identity]
+        if master_combo is None:
+            master_combo = wedgeproof.choose_master(pack)['stereo_combo']
+        comparison = wedgeproof.compare_return_to_master(return_read, master_combo, pack.identity)
+        updated = wp_ledger.append_return_recompute(
+            return_id, return_read, comparison,
+            {'overrides': raw.get('overrides'), 'master_combo': master_combo})
+        return jsonify(return_record=updated, comparison=comparison)
+
+    @app.get('/api/wedge-proof/records')
+    def wp_records():
+        return jsonify(ledger=wp_ledger.list_records())
+
+    @app.get('/api/wedge-proof/masters/<master_id>')
+    def wp_master(master_id):
+        return jsonify(master=wp_ledger.get_master(master_id))
+
+    @app.get('/api/wedge-proof/returns/<return_id>')
+    def wp_return_record(return_id):
+        record = wp_ledger.get_return(return_id)
+        if record is None:
+            raise MissingRecord('The wedge return record does not exist.')
+        return jsonify(return_record=record)
+
+    @app.get('/api/wedge-proof/sheet-file')
+    def wp_sheet_file():
+        relative = request.args.get('path', '')
+        return send_file(wp_ledger.sheet_path(relative), mimetype='image/png')
 
     return app
 

@@ -11,6 +11,7 @@ from .source_inspection import source_report
 from . import source_ink
 from .labels import compare_printed_formula
 from .values import InputError,mapping,sequence,record_id
+from . import wedgeproof
 
 
 @dataclass(frozen=True)
@@ -126,6 +127,7 @@ TOOLS=OrderedDict([
  ('path',Operation('Connected atom path','Read a literal path in a manually transcribed structure.',path_report)),
  ('ink',Operation('Observed original ink components','Inspect dark original pixel regions as manual tracing aids.',lambda f,g,p:source_ink.ink_components(f,p))),
  ('paper-quality',Operation('Original paper image range and support','Inspect original display counts and missing support.',lambda f,g,p:source_ink.paper_quality(f,p))),
+ ('wedge-proof',Operation('Wedge bond proof · 楔键校样','Plan directed wedge marks for named stereocenters, check real-width full/half stroke separation, read back chirality and retain the master finding.',wedgeproof.wedge_operation)),
 ])
 
 

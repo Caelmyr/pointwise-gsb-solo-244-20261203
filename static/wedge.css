@@ -1,0 +1,56 @@
+/* Wedge proof workbench (楔键校样) entry styles */
+.wp-panel,.wp-panel button,.wp-panel select,.wp-panel input,.wp-panel table{font-family:Inter,system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","Noto Sans SC","WenQuanYi Micro Hei","PingFang SC","Microsoft YaHei",sans-serif}
+.wp-entry-btn{width:100%;margin-top:10px;background:#d7ece4;border-color:#2f8f80;font-weight:600;color:#14524b}
+.wp-panel{grid-column:1/-1;background:#f3f0e4 !important;border:1px solid #9fc3b8 !important;padding:16px 18px !important}
+.wp-body{font-size:13px;line-height:1.55}
+.wp-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.wp-status{color:#2c6263;font-size:12px;min-height:18px}
+.wp-status.error{color:#b3352b}
+.wp-zip{display:inline-flex;align-items:center;gap:6px;font-size:12px;margin:0}
+.wp-zip input[type=file]{max-width:170px;padding:4px}
+.wp-pack-info{background:#e7efe9;border:1px solid #c3d6cc;border-radius:6px;padding:10px 14px;margin:8px 0 14px;font-size:12.5px}
+.wp-pack-info code{background:#fff;padding:1px 5px;border-radius:3px}
+.wp-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.wp-chip{background:#fff;border:1px solid #a9c6bc;border-radius:20px;padding:3px 12px;font-size:12px}
+.wp-chip b{color:#0f6b5f}
+.wp-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:20px;align-items:start}
+.wp-master h3,.wp-returns h3{font-size:14px;color:#23595c;margin:14px 0 8px}
+.wp-center-card{border:1px solid #c4d2cb;border-radius:7px;background:#fffdf6;padding:10px 12px;margin:8px 0}
+.wp-center-card .wp-center-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;color:#214f52}
+.wp-badge{font-size:11px;border-radius:4px;padding:2px 8px;font-weight:700}
+.wp-badge.s{background:#d9f0e6;color:#0c6b54}
+.wp-badge.r{background:#fbe2dc;color:#a23524}
+.wp-badge.unknown{background:#ece7d8;color:#6b5d34}
+.wp-planner-row{display:grid;grid-template-columns:1fr 130px;gap:8px;margin-top:8px}
+.wp-planner-row select{margin:0}
+.wp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.wp-decision{font-size:12.5px;background:#eef4ef;border-left:4px solid #2f8f80;padding:9px 12px;border-radius:0 6px 6px 0;margin:8px 0;white-space:pre-wrap}
+.wp-decision.fail{border-left-color:#c0392b;background:#fbeae7}
+.wp-tablewrap{max-height:340px;overflow:auto;border:1px solid #cdd8d2;border-radius:6px;margin:8px 0}
+table.wp-table{border-collapse:collapse;width:100%;font-size:11.5px;background:#fff}
+table.wp-table th,table.wp-table td{border-bottom:1px solid #e2e8e4;padding:5px 7px;text-align:left;white-space:nowrap}
+table.wp-table th{position:sticky;top:0;background:#dde9e2;z-index:1;color:#23595c}
+table.wp-table tr.recommended{background:#dff0e8;font-weight:700}
+table.wp-table tr.infeasible{color:#8a6f68}
+.wp-table button{padding:3px 8px;font-size:11px;margin:0}
+.wp-sheets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wp-sheets figure{margin:6px 0;padding:8px}
+.wp-sheets img{width:100%;border:1px solid #d4ddd7;border-radius:4px;background:#faf8f0}
+.wp-report{max-height:380px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.wp-return-card{border:1px solid #c4d2cb;border-radius:7px;background:#fffdf6;padding:10px 12px;margin:8px 0}
+.wp-return-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wp-return-head button{margin:0;padding:5px 10px;font-size:12px}
+.wp-conclusion{border-radius:6px;padding:8px 10px;margin:8px 0;font-size:12.5px;line-height:1.55}
+.wp-conclusion.same{background:#dff0e8;border:1px solid #8fc7b2;color:#0c5b4c}
+.wp-conclusion.separate{background:#fbe7e2;border:1px solid #e0a494;color:#8f2f1f}
+.wp-conclusion.candidate{background:#fdf3d8;border:1px solid #e3c878;color:#7a5d12}
+.wp-evid{font-size:11.5px;color:#46605b;line-height:1.6}
+.wp-evid code{background:#f0ede1;padding:0 4px;border-radius:3px}
+.wp-cue-btn{font-size:11px;padding:3px 8px;margin:4px 4px 0 0}
+.wp-recompute{border-top:1px dashed #c4d2cb;margin-top:8px;padding-top:8px;display:none}
+.wp-recompute.open{display:block}
+.wp-recompute select{font-size:11px;padding:5px;margin:2px 4px 2px 0;max-width:100%}
+.wp-record-list .wp-rec{display:block;width:100%;text-align:left;font-size:12px;margin:5px 0;padding:7px 10px}
+.wp-pointgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;margin:6px 0}
+.wp-pointgrid div{background:#f6f4ea;border-radius:4px;padding:5px 7px}
+@media(max-width:1100px){.wp-grid{grid-template-columns:1fr}.wp-sheets{grid-template-columns:1fr}}

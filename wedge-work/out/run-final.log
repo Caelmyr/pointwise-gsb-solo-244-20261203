@@ -1,0 +1,82 @@
+pack dir: /workspace/data/stereo-paper-inputs
+
+=== recommended master ===
+key: a1:b2:wedge|a3:b3:wedge
+usable: True | retention: 1 / 2
+stereo combo: ['S', 'R'] identity: {'a1': 'S', 'a3': 'R'} identity_pass: True
+  full: grid=[448, 292] req=2.0 narrowest=7.0 pair=['b0', 'b4'] all_pass=True merge=False
+     d=    7.0 merge=0 ['b0', 'b4'] ['plain', 'plain'] pass=True
+     d=114.739 merge=0 ['b1', 'b4'] ['plain', 'plain'] pass=True
+     d=116.619 merge=0 ['b0', 'b3'] ['plain', 'wedge'] pass=True
+     d=  136.0 merge=0 ['b1', 'b3'] ['plain', 'wedge'] pass=True
+  half: grid=[224, 146] req=3.0 narrowest=4.0 pair=['b0', 'b4'] all_pass=True merge=False
+     d=    4.0 merge=0 ['b0', 'b4'] ['plain', 'plain'] pass=True
+     d= 58.181 merge=0 ['b1', 'b4'] ['plain', 'plain'] pass=True
+     d= 60.033 merge=0 ['b0', 'b3'] ['plain', 'wedge'] pass=True
+     d= 70.007 merge=0 ['b1', 'b3'] ['plain', 'wedge'] pass=True
+tradeoff: {
+  "policy": "One master only. Hard gates: identity readback + full(>=2px) + half(>=3px) real-width separation. Among feasible plans maximise verbatim protected-glyph retention (collection), then half-size margin (classroom).",
+  "all_protected_candidate": {
+    "assignment_key": "a1:b2:wedge|a3:b4:wedge",
+    "full_narrowest_px": 3.162,
+    "full_pass": true,
+    "half_narrowest_px": 2.236,
+    "half_pass": false,
+    "half_any_merge": false,
+    "identity_pass": true
+  },
+  "all_protected_feasible": false,
+  "chosen_retention": "1/2",
+  "preserved_use": [
+    {
+      "glyph": {
+        "edge": [
+          "a1",
+          "a3"
+        ],
+        "narrow_at": "a1",
+        "style": "wedge"
+      },
+      "kept_verbatim_in_master": true,
+      "use": "Collection named-glyph comparison and classroom half print both carry this mark."
+    },
+    {
+      "glyph": {
+        "edge": [
+          "a3",
+          "a5"
+        ],
+        "narrow_at": "a3",
+        "style": "wedge"
+      },
+      "kept_verbatim_in_master": false,
+      "use": "The glyph stays archived on the original plate photo and in the saved finding for collection comparison against the named old wedge."
+    }
+  ],
+  "cost": [
+    "Keeping both protected glyphs verbatim fails the classroom half-size rule: the tightest non-shared pair measures 2.236 px at 0.5x (require 3.0 px, merge=False); the old b0/b4 apex pair is the binding constraint. The chosen master therefore re-expresses the affected center on another single bond; the old mark remains as source evidence, not as a glyph on the new print master."
+  ],
+  "chosen_half_narrowest_px": 4.0,
+  "chosen_full_narrowest_px": 7.0
+}
+
+BondCanvas finding: 8652e7a555a04d49892b55a320f1d178 workspace: 606455d9674e412aa1be646833312824 diagram: 3533fb540c454ea8a767807b3a53202b
+
+[return-21] combo=['S', 'R'] glyphs={'a1': 'wedge', 'a3': 'wedge'} tiers={'a1': 'photo_only_support_missed', 'a3': 'photo_only_support_missed'} support={'a1': 'blank_overlay_missed', 'a3': 'blank_overlay_missed'}
+   -> 登记为同物 | Paper reads {'a1': 'S', 'a3': 'R'}, identical to master {'a1': 'S', 'a3': 'R'}; same absolute chirality proven on paper.
+
+[return-34] combo=['S', 'S'] glyphs={'a1': 'wedge', 'a3': 'hashed'} tiers={'a1': 'photo_only_support_missed', 'a3': 'photo_only_support_missed'} support={'a1': 'blank_overlay_missed', 'a3': 'blank_overlay_missed'}
+   -> 单列：仅 a3 中心反号（非对映异构体） | Only center(s) ['a3'] show the opposite absolute configuration ({'a3': {'paper': 'S', 'master': 'R'}}); bond order and formula are unchanged.
+
+[return-47] combo=['R', 'S'] glyphs={'a1': 'hashed', 'a3': 'hashed'} tiers={'a1': 'photo_only_support_missed', 'a3': 'photo_only_support_missed'} support={'a1': 'blank_overlay_missed', 'a3': 'blank_overlay_missed'}
+   -> 单列：整张反手（全中心反转的对映体） | Every designated center is inverted vs master: paper {'a1': 'R', 'a3': 'S'} vs master {'a1': 'S', 'a3': 'R'}.
+
+[return-57] combo=['S', 'R'] glyphs={'a1': 'wedge', 'a3': 'wedge'} tiers={'a1': 'photo_only_support_missed', 'a3': 'dual_photo_and_support'} support={'a1': 'overlay_does_not_cover_center', 'a3': 'covered'}
+   -> 登记为同物 | Paper reads {'a1': 'S', 'a3': 'R'}, identical to master {'a1': 'S', 'a3': 'R'}; same absolute chirality proven on paper.
+
+=== structure library ===
+formula: C4H11NO | library structures: 5
+all returns same formula/orders/pairs: True True True
+
+Artifacts written to /workspace/wedge-work/out
+Ledger at /workspace/data/wedge-proof
